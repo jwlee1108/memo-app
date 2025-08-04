@@ -1,6 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import MDEditor from '@uiw/react-md-editor'
+import '@uiw/react-md-editor/markdown-editor.css'
+import '@uiw/react-markdown-preview/markdown.css'
 import {
   Memo,
   MemoFormData,
@@ -176,19 +179,17 @@ export default function MemoForm({
               >
                 내용 *
               </label>
-              <textarea
-                id="content"
+              <MDEditor
                 value={formData.content}
-                onChange={e =>
+                onChange={value =>
                   setFormData(prev => ({
                     ...prev,
-                    content: e.target.value,
+                    content: value || '',
                   }))
                 }
-                className="placeholder-gray-400 text-gray-400 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none"
-                placeholder="메모 내용을 입력하세요"
-                rows={8}
-                required
+                preview="live"
+                height={200}
+                className="prose w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
               />
             </div>
 
