@@ -5,6 +5,7 @@ import { useMemos } from '@/hooks/useMemos'
 import { Memo, MemoFormData } from '@/types/memo'
 import MemoList from '@/components/MemoList'
 import MemoForm from '@/components/MemoForm'
+import MemoViewerModal from '@/components/MemoViewerModal'
 
 export default function Home() {
   const {
@@ -22,6 +23,8 @@ export default function Home() {
 
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingMemo, setEditingMemo] = useState<Memo | null>(null)
+  const [isViewerModalOpen, setIsViewerModalOpen] = useState(false)
+  const [selectedMemo, setSelectedMemo] = useState<Memo | null>(null)
 
   const handleCreateMemo = (formData: MemoFormData) => {
     createMemo(formData)
@@ -32,6 +35,7 @@ export default function Home() {
     if (editingMemo) {
       updateMemo(editingMemo.id, formData)
       setEditingMemo(null)
+      setIsFormOpen(false) // 폼 제출 후 닫기
     }
   }
 
@@ -43,6 +47,26 @@ export default function Home() {
   const handleCloseForm = () => {
     setIsFormOpen(false)
     setEditingMemo(null)
+  }
+
+  const handleViewMemo = (memo: Memo) => {
+    setSelectedMemo(memo)
+    setIsViewerModalOpen(true)
+  }
+
+  const handleCloseViewerModal = () => {
+    setIsViewerModalOpen(false)
+    setSelectedMemo(null)
+  }
+
+  const handleEditFromViewerModal = (memo: Memo) => {
+    handleEditMemo(memo)
+    handleCloseViewerModal()
+  }
+
+  const handleDeleteFromViewerModal = (id: string) => {
+    deleteMemo(id)
+    handleCloseViewerModal()
   }
 
   return (
@@ -59,7 +83,10 @@ export default function Home() {
 
             <div className="flex items-center space-x-4">
               <button
-                onClick={() => setIsFormOpen(true)}
+                onClick={() => {
+                  setEditingMemo(null) // 새 메모 작성 시 편집 모드 초기화
+                  setIsFormOpen(true)
+                }}
                 className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
               >
                 <svg
@@ -93,6 +120,7 @@ export default function Home() {
           onCategoryChange={filterByCategory}
           onEditMemo={handleEditMemo}
           onDeleteMemo={deleteMemo}
+          onViewMemo={handleViewMemo}
           stats={stats}
         />
       </main>
@@ -104,6 +132,17 @@ export default function Home() {
         onSubmit={editingMemo ? handleUpdateMemo : handleCreateMemo}
         editingMemo={editingMemo}
       />
+
+      {/* 메모 뷰어 모달 */}
+      {isViewerModalOpen && (
+        <MemoViewerModal
+          isOpen={isViewerModalOpen}
+          memo={selectedMemo}
+          onClose={handleCloseViewerModal}
+          onEdit={handleEditFromViewerModal}
+          onDelete={handleDeleteFromViewerModal}
+        />
+      )}
     </div>
   )
 }
